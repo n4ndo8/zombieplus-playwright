@@ -1,9 +1,11 @@
 const { expect } = require('@playwright/test')
+const { ListaCatalogo } = require('./ListaCatalogo')
 
 export class Movies {
 
     constructor(page) {
         this.page = page;
+        this.lista = new ListaCatalogo(page)
     }
 
 
@@ -47,21 +49,15 @@ export class Movies {
     }
 
     async search(target) {
-        await this.page.getByPlaceholder('Busque pelo nome')
-            .fill(target)
-
-        await this.page.click('.actions button')
+        await this.lista.buscar(target)
     }
 
     row(title) {
-        return this.page.getByRole('row').filter({ has: this.page.getByRole('img', { name: title, exact: true }) })
+        return this.lista.linhaPorTitulo(title)
     }
 
     async tableHave(titles) {
-        await expect(this.page.getByRole('row')).toHaveCount(titles.length)
-        for (const title of titles) {
-            await expect(this.row(title)).toBeVisible()
-        }
+        await this.lista.verificarTitulos(titles)
     }
 
     async alertHaveText(target) {

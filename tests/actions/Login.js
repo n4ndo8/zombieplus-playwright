@@ -3,7 +3,13 @@ const { expect } = require ('@playwright/test')
 export class Login {
     
     constructor(page) {
-        this.page = page;
+        this.page = page
+        this.formulario = page.locator('.login-form')
+        this.campoEmail = page.getByPlaceholder('E-mail')
+        this.campoSenha = page.getByPlaceholder('Senha')
+        this.botaoEntrar = page.getByText('Entrar')
+        this.alertas = page.locator('span[class$=alert]')
+        this.usuarioLogado = page.locator('.logged-user')
     }
 
     async do(email, password, username) {
@@ -15,24 +21,16 @@ export class Login {
     async visit() {
         await this.page.goto("/admin/login");
 
-        const loginForm = this.page.locator(".login-form");
-        await expect(loginForm).toBeVisible();
+        await expect(this.formulario).toBeVisible()
     }
 
     async submit(email, password) {
-        await this.page.getByPlaceholder('E-mail').fill(email)
-        await this.page.getByPlaceholder('Senha').fill(password)
-        await this.page.getByText('Entrar').click()
-    }
-
-
-    async alertHaveText(text) {
-        const alert = this.page.locator('span[class$=alert]')
-        await expect(alert).toHaveText(text)
+        await this.campoEmail.fill(email)
+        await this.campoSenha.fill(password)
+        await this.botaoEntrar.click()
     }
 
     async isLoggedIn(username) {
-        const loggedUser = this.page.locator('.logged-user')
-        await expect(loggedUser).toHaveText(`Olá, ${username}`)
+        await expect(this.usuarioLogado).toHaveText(`Olá, ${username}`)
     }
 }
