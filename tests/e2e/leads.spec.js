@@ -16,7 +16,7 @@ test('deve cadastrar um lead na fila de espera', async ({ page }) => {
   await page.leads.submitLeadForm(leadName, leadEmail)
 
   const message = 'Agradecemos por compartilhar seus dados conosco. Em breve, nossa equipe entrará em contato.'
-  await page.popup.haveText(message)
+  await expect(page.popup.mensagem).toContainText(message)
 });
 
 test('não deve cadastrar quando o email ja existe', async ({ page, request }) => {
@@ -37,7 +37,7 @@ test('não deve cadastrar quando o email ja existe', async ({ page, request }) =
   await page.leads.submitLeadForm(leadName, leadEmail)
 
   const message = 'Verificamos que o endereço de e-mail fornecido já consta em nossa lista de espera. Isso significa que você está um passo mais perto de aproveitar nossos serviços.'
-  await page.popup.haveText(message)
+  await expect(page.popup.mensagem).toContainText(message)
 });
 
 

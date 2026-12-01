@@ -4,16 +4,11 @@ export class Popup {
 
     constructor(page){
         this.page = page
+        this.mensagem = page.locator('.swal2-html-container')
     }
 
     async close() {
         await this.page.getByRole('button', { name: 'Ok', exact: true }).click()
-        await expect(this.page.locator('.swal2-html-container')).toBeHidden()
-    }
-
-    async haveText(message) {
-        const element = this.page.locator('.swal2-html-container')
-
-        await expect(element).toContainText(message)
+        await expect(this.mensagem).toBeHidden()
     }
 }
