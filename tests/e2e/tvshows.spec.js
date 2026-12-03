@@ -1,4 +1,5 @@
 const { test, expect } = require('../support/index')
+const { verificarTitulos } = require('../support/verificarTitulos')
 const data = require('../support/fixtures/tvshows.json')
 const { executeSQL } = require('../support/database')
 
@@ -9,12 +10,12 @@ test.beforeEach(async () => {
 test('deve poder cadastrar uma nova série', async ({ page }) => {
     const tvshow = data.create
 
-    await page.login.do('admin@zombieplus.com', 'pwd123', 'Admin')
+    await page.login.entrarComo('admin@zombieplus.com', 'pwd123')
     await page.tvshows.goList()
     await page.tvshows.create(tvshow)
     await expect(page.popup.mensagem).toContainText(`A série '${tvshow.title}' foi adicionada ao catálogo.`)
     await page.popup.close()
-    await page.tvshows.tableHave([tvshow.title])
+    await verificarTitulos(page.tvshows.lista, [tvshow.title])
 })
 
 test('deve poder remover uma série', async ({ page, request }) => {
@@ -22,12 +23,12 @@ test('deve poder remover uma série', async ({ page, request }) => {
     await request.api.setToken()
     await request.api.postTvShow(tvshow)
 
-    await page.login.do('admin@zombieplus.com', 'pwd123', 'Admin')
+    await page.login.entrarComo('admin@zombieplus.com', 'pwd123')
     await page.tvshows.goList()
     await page.tvshows.remove(tvshow.title)
     await expect(page.popup.mensagem).toContainText('Série removida com sucesso.')
     await page.popup.close()
-    await page.tvshows.shouldNotHave(tvshow.title)
+    await expect(page.tvshows.lista.linhaPorTitulo(tvshow.title)).toHaveCount(0)
 })
 
 test('não deve cadastrar série quando o título é duplicado', async ({ page, request }) => {
@@ -35,7 +36,7 @@ test('não deve cadastrar série quando o título é duplicado', async ({ page, 
     await request.api.setToken()
     await request.api.postTvShow(tvshow)
 
-    await page.login.do('admin@zombieplus.com', 'pwd123', 'Admin')
+    await page.login.entrarComo('admin@zombieplus.com', 'pwd123')
     await page.tvshows.goList()
     await page.tvshows.create(tvshow)
     await expect(page.popup.mensagem).toContainText(
@@ -44,11 +45,11 @@ test('não deve cadastrar série quando o título é duplicado', async ({ page, 
 })
 
 test('não deve cadastrar série quando os campos obrigatórios não são preenchidos', async ({ page }) => {
-    await page.login.do('admin@zombieplus.com', 'pwd123', 'Admin')
+    await page.login.entrarComo('admin@zombieplus.com', 'pwd123')
     await page.tvshows.goList()
     await page.tvshows.goForm()
     await page.tvshows.submit()
-    await page.tvshows.alertHaveText([
+    await expect(page.tvshows.alertas).toHaveText([
         'Campo obrigatório',
         'Campo obrigatório',
         'Campo obrigatório',
@@ -64,9 +65,9 @@ test('deve realizar busca de séries pelo termo zumbi', async ({ page, request }
         await request.api.postTvShow(tvshow)
     }
 
-    await page.login.do('admin@zombieplus.com', 'pwd123', 'Admin')
+    await page.login.entrarComo('admin@zombieplus.com', 'pwd123')
     await page.tvshows.goList()
-    await page.tvshows.tableHave(tvshows.data.map(tvshow => tvshow.title))
-    await page.tvshows.search(tvshows.input)
-    await page.tvshows.tableHave(tvshows.outputs)
+    await verificarTitulos(page.tvshows.lista, tvshows.data.map(tvshow => tvshow.title))
+    await page.tvshows.lista.buscar(tvshows.input)
+    await verificarTitulos(page.tvshows.lista, tvshows.outputs)
 })

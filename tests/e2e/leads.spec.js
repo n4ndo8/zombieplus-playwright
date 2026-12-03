@@ -13,7 +13,7 @@ test('deve cadastrar um lead na fila de espera', async ({ page }) => {
 
   await page.leads.visit()
   await page.leads.openLeadModal()
-  await page.leads.submitLeadForm(leadName, leadEmail)
+  await page.leads.modalFila.enviar(leadName, leadEmail)
 
   const message = 'Agradecemos por compartilhar seus dados conosco. Em breve, nossa equipe entrará em contato.'
   await expect(page.popup.mensagem).toContainText(message)
@@ -34,7 +34,7 @@ test('não deve cadastrar quando o email ja existe', async ({ page, request }) =
 
   await page.leads.visit()
   await page.leads.openLeadModal()
-  await page.leads.submitLeadForm(leadName, leadEmail)
+  await page.leads.modalFila.enviar(leadName, leadEmail)
 
   const message = 'Verificamos que o endereço de e-mail fornecido já consta em nossa lista de espera. Isso significa que você está um passo mais perto de aproveitar nossos serviços.'
   await expect(page.popup.mensagem).toContainText(message)
@@ -44,34 +44,34 @@ test('não deve cadastrar quando o email ja existe', async ({ page, request }) =
 test('não deve cadastrar com email incorreto', async ({ page }) => {
   await page.leads.visit()
   await page.leads.openLeadModal()
-  await page.leads.submitLeadForm('Fernando Andrade', 'n4ndo8.com.br')
+  await page.leads.modalFila.enviar('Fernando Andrade', 'n4ndo8.com.br')
 
-  await page.leads.alertHaveText('Email incorreto')
+  await expect(page.leads.modalFila.alertas).toHaveText('Email incorreto')
 });
 
 test('não deve cadastrar quando o nome não é preenchido', async ({ page }) => {
   await page.leads.visit()
   await page.leads.openLeadModal()
-  await page.leads.submitLeadForm('', 'n4ndo8@example.com')
+  await page.leads.modalFila.enviar('', 'n4ndo8@example.com')
 
-  await page.leads.alertHaveText('Campo obrigatório')
+  await expect(page.leads.modalFila.alertas).toHaveText('Campo obrigatório')
 });
 
 
 test('não deve cadastrar quando o email não é preenchido', async ({ page }) => {
   await page.leads.visit()
   await page.leads.openLeadModal()
-  await page.leads.submitLeadForm('Fernando Andrade', '')
+  await page.leads.modalFila.enviar('Fernando Andrade', '')
 
-  await page.leads.alertHaveText('Campo obrigatório')
+  await expect(page.leads.modalFila.alertas).toHaveText('Campo obrigatório')
 });
 
 test('não deve cadastrar quando nenhum campo é preenchido', async ({ page }) => {
   await page.leads.visit()
   await page.leads.openLeadModal()
-  await page.leads.submitLeadForm('', '')
+  await page.leads.modalFila.enviar('', '')
 
-  await page.leads.alertHaveText([
+  await expect(page.leads.modalFila.alertas).toHaveText([
     'Campo obrigatório',
     'Campo obrigatório'
   ])

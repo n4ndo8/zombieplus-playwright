@@ -1,4 +1,3 @@
-const { expect } = require('@playwright/test')
 const { ListaCatalogo } = require('./ListaCatalogo')
 
 export class Movies {
@@ -6,8 +5,8 @@ export class Movies {
     constructor(page) {
         this.page = page;
         this.lista = new ListaCatalogo(page)
+        this.alertas = page.locator('.alert')
     }
-
 
     async goForm() {
         await this.page.locator('a[href$="register"]').click()
@@ -46,22 +45,6 @@ export class Movies {
         }
 
         await this.submit()
-    }
-
-    async search(target) {
-        await this.lista.buscar(target)
-    }
-
-    row(title) {
-        return this.lista.linhaPorTitulo(title)
-    }
-
-    async tableHave(titles) {
-        await this.lista.verificarTitulos(titles)
-    }
-
-    async alertHaveText(target) {
-        await expect(this.page.locator('.alert')).toHaveText(target)
     }
 
     async remove(title) {

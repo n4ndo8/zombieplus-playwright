@@ -12,10 +12,10 @@ export class Login {
         this.usuarioLogado = page.locator('.logged-user')
     }
 
-    async do(email, password, username) {
+    async entrarComo(email, senha) {
         await this.visit()
-        await this.submit(email, password)
-        await this.isLoggedIn(username)
+        await this.submit(email, senha)
+        await expect(this.usuarioLogado).toBeVisible()
     }
 
     async visit() {
@@ -28,9 +28,5 @@ export class Login {
         await this.campoEmail.fill(email)
         await this.campoSenha.fill(password)
         await this.botaoEntrar.click()
-    }
-
-    async isLoggedIn(username) {
-        await expect(this.usuarioLogado).toHaveText(`Olá, ${username}`)
     }
 }

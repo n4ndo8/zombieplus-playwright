@@ -5,6 +5,7 @@ export class TvShows {
     constructor(page) {
         this.page = page
         this.lista = new ListaCatalogo(page)
+        this.alertas = page.locator('.alert')
     }
 
     async goList() {
@@ -36,28 +37,9 @@ export class TvShows {
         await this.submit()
     }
 
-    row(title) {
-        return this.lista.linhaPorTitulo(title)
-    }
-
     async remove(title) {
-        await this.row(title).getByRole('button').click()
+        await this.lista.linhaPorTitulo(title).getByRole('button').click()
         await this.page.locator('.confirm-removal').click()
     }
 
-    async shouldNotHave(title) {
-        await expect(this.row(title)).toHaveCount(0)
-    }
-
-    async search(target) {
-        await this.lista.buscar(target)
-    }
-
-    async tableHave(titles) {
-        await this.lista.verificarTitulos(titles)
-    }
-
-    async alertHaveText(messages) {
-        await expect(this.page.locator('.alert')).toHaveText(messages)
-    }
 }
