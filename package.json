@@ -11,6 +11,8 @@
   "devDependencies": {
     "@faker-js/faker": "^10.6.0",
     "@playwright/test": "^1.63.0",
+    "@serenity-js/core": "3.48.2",
+    "@serenity-js/playwright-test": "3.48.2",
     "@types/node": "^26.5.1",
     "pg": "^8.23.0"
   },

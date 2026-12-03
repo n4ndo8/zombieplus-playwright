@@ -1,5 +1,5 @@
 const { test, expect } = require('../support/index')
-const { verificarTitulos } = require('../support/verificarTitulos')
+const { registrarBuscaDeFilmes } = require('./buscaDeFilmes.screenplay')
 const data = require('../support/fixtures/movies.json')
 const { executeSQL } = require('../support/database')
 const { request } = require('node:http')
@@ -51,17 +51,5 @@ test('não deve cadastrar quando os campos obrigatórios não são preenchidos',
     ])
 })
 
-test('deve realizar busca pelo termo zumbi', async ({ page, request }) => {
-    const movies = data.search
-
-    await request.api.setToken()
-
-    for (const movie of movies.data) {
-        await request.api.postMovie(movie)
-    }
-
-    await page.login.entrarComo('admin@zombieplus.com', 'pwd123')
-    await verificarTitulos(page.movies.lista, movies.data.map(movie => movie.title))
-    await page.movies.lista.buscar(movies.input)
-    await verificarTitulos(page.movies.lista, movies.outputs)
-})
+// A busca compartilha o hook de limpeza e o worker dos testes de filmes.
+registrarBuscaDeFilmes()
